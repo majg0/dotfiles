@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs 1Password's ssh signer wherever this system keeps it, so git's configuration names one
+# program on every system (git/config/person).
+for signer in \
+	"/Applications/1Password.app/Contents/MacOS/op-ssh-sign" \
+	"/opt/1Password/op-ssh-sign"
+do
+	if [ -x "$signer" ]; then
+		exec "$signer" "$@"
+	fi
+done
+echo "op-ssh-sign: 1Password's signer is not installed on this system" >&2
+exit 1

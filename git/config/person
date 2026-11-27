@@ -1,0 +1,21 @@
+# The person's global git configuration: commits and tags signed with their own key through
+# 1Password, then everything `config` holds. An interactive shell names this file
+# (GIT_CONFIG_GLOBAL, op/rc.sh); every other process reads `config` alone and signs nothing
+# through 1Password.
+[commit]
+	gpgSign = true
+[tag]
+	gpgSign = true
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	# NOTE: bin/op-ssh-sign, found on the person's path, runs 1Password's signer wherever this
+	# system keeps it
+	program = op-ssh-sign
+[user]
+	signingKey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKNarOAcYXJjxbvVWaEPwe3Sw/toX0HvZwCK+xxowhVA
+
+# NOTE: last, so what `config` includes for a git.configura.com repo (its work identity, signed
+# by that repo's dedicated key) still overrides what is above
+[include]
+	path = config
