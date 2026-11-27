@@ -1,5 +1,5 @@
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
-mkdir -p "$ZDOTDIR"
+[ -d "$ZDOTDIR" ] || mkdir -p "$ZDOTDIR"
 
 export HISTFILE="$ZDOTDIR/.zhistory"
 export HISTSIZE=10000

@@ -18,7 +18,8 @@ light_magenta="\033[95m"
 light_cyan="\033[96m"
 white="\033[97m"
 
-base_path=$(readlink -f .)
+# NOTE: every script that sources this one is sourced from the dotfiles directory
+base_path=$(pwd -P)
 notif_path=$base_path/notifications
 
 function notify() {
@@ -26,27 +27,30 @@ function notify() {
 }
 
 function runmods() {
-	# 1. `find` non-directories in this directory (which may be symbolically linked)
-	# 2. sort them lexicographically using `sort`
-	# 3. remove the dotfiles directory itself with `tail`
- 	mods=($(find $base_path -maxdepth 1 -type d | sort | tail -n+2))
-
 	local doing="$2"
 	local done="$3"
+	local modpath modfile modname
 
-	touch $notif_path
-
-	for modpath in "${mods[@]}"
+	# Each directory is a mod. The glob lists them in lexicographical order, hidden ones
+	# (`.git`) left out, and starts no process: a shell runs this three times before its
+	# first prompt.
+	for modpath in "$base_path"/*/
 	do
+		modpath=${modpath%/}
 		modfile="$modpath/$1.sh"
-		modname=$(basename $modpath | cut -d_ -f2)
-		if test -f $modfile; then
+		# a mod's name is its directory's without the prefix that orders it (`1_xdg` is `xdg`)
+		modname=${modpath##*/}
+		modname=${modname#*_}
+		if test -f "$modfile"; then
 			test -n "$doing" && echo -e "\n${light_yellow}$doing $modname${default}"
-			source $modfile
+			source "$modfile"
 			test -n "$done" && echo -e "${light_green}$done $modname${default}"
 		fi
 	done
 
-	cat $notif_path
-	rm -f $notif_path > /dev/null
+	# what the mods said through `notify`, shown once all of them have run
+	if test -f "$notif_path"; then
+		cat "$notif_path"
+		\rm -f "$notif_path" > /dev/null
+	fi
 }
