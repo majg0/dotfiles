@@ -2,7 +2,12 @@
 
 set -e
 
-MOD=${1:-ubuntu}
+# NOTE: a mod's install script is named for the system it installs on
+case "$(uname)" in
+	Darwin) MOD=macos ;;
+	*) MOD=ubuntu ;;
+esac
+MOD=${1:-$MOD}
 
 source ./common.sh
 
